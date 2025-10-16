@@ -1,0 +1,17 @@
+{
+  "name": "bill-payout-system",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/backend",
+    "apps/admin-frontend",
+    "apps/client-frontend"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "backend": "pnpm --filter backend dev",
+    "admin": "pnpm --filter admin-frontend dev",
+    "client": "pnpm --filter client-frontend dev",
+    "build": "pnpm -r build"
+  }
+}

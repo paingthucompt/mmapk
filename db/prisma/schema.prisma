@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../apps/backend/node_modules/@prisma/client"
+}
+
+Datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id                 Int                  @id @default(autoincrement())
+  name               String
+  contactEmail       String
+  contactPhone       String?
+  preferredCurrency  Currency             @default(THB)
+  deductionPercent   Decimal              @default(0.0)
+  status             ClientStatus         @default(ACTIVE)
+  address            String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  platformAccounts   PlatformAccount[]
+  users              User[]
+  invoices           Invoice[]
+}
+
+model PlatformAccount {
+  id                Int      @id @default(autoincrement())
+  platform          Platform
+  accountIdentifier String
+  client            Client   @relation(fields: [clientId], references: [id])
+  clientId          Int
+  payouts           Payout[]
+  createdAt         DateTime @default(now())
+}
+
+model Payout {
+  id                    Int       @id @default(autoincrement())
+  platformAccount       PlatformAccount @relation(fields: [platformAccountId], references: [id])
+  platformAccountId     Int
+  payoutMonth           DateTime
+  sourceCurrency        Currency @default(USD)
+  sourceAmount          Decimal
+  convertedThbAmount    Decimal
+  exchangeRateUsedThb   Decimal
+  rawReferenceId        String?
+  uploadedByUserId      Int?
+  uploadedBy            User?    @relation(fields: [uploadedByUserId], references: [id])
+  uploadedAt            DateTime @default(now())
+  invoiceLinks          InvoicePayout[]
+}
+
+model ExchangeRate {
+  id           Int      @id @default(autoincrement())
+  rateDate     DateTime @unique
+  usdToThb     Decimal
+  thbToMmk     Decimal
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+model Invoice {
+  id               Int             @id @default(autoincrement())
+  invoiceNumber    String          @unique
+  client           Client          @relation(fields: [clientId], references: [id])
+  clientId         Int
+  payoutLinks      InvoicePayout[]
+  issueDate        DateTime
+  dueDate          DateTime?
+  currency         Currency
+  subtotalAmount   Decimal
+  deductionPercent Decimal
+  deductionAmount  Decimal
+  totalAmount      Decimal
+  pdfPath          String?
+  status           InvoiceStatus   @default(DRAFT)
+  createdByUserId  Int?
+  createdBy        User?           @relation(fields: [createdByUserId], references: [id])
+  createdAt        DateTime        @default(now())
+  lineItems        InvoiceLineItem[]
+}
+
+model InvoiceLineItem {
+  id                     Int      @id @default(autoincrement())
+  invoice                Invoice  @relation(fields: [invoiceId], references: [id])
+  invoiceId              Int
+  description            String
+  quantity               Int      @default(1)
+  unitPrice              Decimal
+  amountBeforeDeduction  Decimal
+  feePercent             Decimal
+  feeAmount              Decimal
+  finalAmount            Decimal
+  createdAt              DateTime @default(now())
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          UserRole
+  client        Client?   @relation(fields: [clientId], references: [id])
+  clientId      Int?
+  lastLogin     DateTime?
+  createdAt     DateTime  @default(now())
+  auditLogs     AuditLog[]
+  payouts       Payout[]
+  invoices      Invoice[]
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  action     String
+  entityType String
+  entityId   Int?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+}
+
+enum Currency {
+  USD
+  THB
+  MMK
+}
+
+enum Platform {
+  FACEBOOK
+  YOUTUBE
+  TIKTOK
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+}
+
+enum UserRole {
+  admin
+  client
+}
+
+// pivot table for invoices and payouts
+model InvoicePayout {
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+  invoiceId Int
+  payout    Payout  @relation(fields: [payoutId], references: [id])
+  payoutId  Int
+
+  @@id([invoiceId, payoutId])
+}
