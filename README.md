@@ -137,3 +137,11 @@ The backend service `apps/backend/src/services/pdf/invoicePdf.service.ts` uses P
 ---
 
 ဆော့ဖ်ဝဲကို တိုးတက်အောင် ဆက်လက်တည်ဆောက်နိုင်အောင် ဤပရိုဂျက်အခြေခံအစိတ်အပိုင်းများကို လုပ်ဆောင်ပြီးဖြစ်ပါသည်။
+
+## Deployment Quick Start
+
+See `docs/deployment.md` for a step-by-step Hetzner VPS guide. Once the server is prepared, run:
+```bash
+./scripts/deploy.sh
+```
+from `/var/www/bill` to install dependencies, run Prisma migrations, build frontends, sync static assets, and restart the backend process via pm2.
