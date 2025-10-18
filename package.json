@@ -13,5 +13,11 @@
     "admin": "pnpm --filter admin-frontend dev",
     "client": "pnpm --filter client-frontend dev",
     "build": "pnpm -r build"
+  },
+  "devDependencies": {
+    "prisma": "5.22.0"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0"
   }
 }

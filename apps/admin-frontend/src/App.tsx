@@ -8,6 +8,9 @@ import { InvoiceCenterPage } from './pages/InvoiceCenterPage';
 import { LoginPage } from './pages/LoginPage';
 import { PayoutUploadPage } from './pages/PayoutUploadPage';
 import { AuditLogsPage } from './pages/AuditLogsPage';
+import { UsersPage } from './pages/UsersPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function PrivateRoute({ children }: { children: JSX.Element }) {
   const { user } = useAuth();
@@ -19,6 +22,8 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/"
         element={
@@ -28,6 +33,7 @@ function App() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="users" element={<UsersPage />} />
         <Route path="clients" element={<ClientsPage />} />
         <Route path="payouts" element={<PayoutUploadPage />} />
         <Route path="exchange-rates" element={<ExchangeRatesPage />} />

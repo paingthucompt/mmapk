@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma.js';
 import { HttpError } from '../../utils/httpError.js';
+import { recordAuditLog } from '../auditLogs/auditLog.service.js';
 
 type Currency = 'THB' | 'MMK';
 
@@ -60,12 +61,45 @@ export async function updateClient(clientId: number, data: Partial<ClientInput>)
   });
 }
 
-export async function upsertClientSettings(clientId: number, payload: { preferredCurrency?: Currency; deductionPercent?: number }) {
+export async function upsertClientSettings(
+  clientId: number,
+  payload: { preferredCurrency?: Currency; deductionPercent?: number; autoApproveInvites?: boolean }
+) {
   return prisma.client.update({
     where: { id: clientId },
     data: {
       preferredCurrency: payload.preferredCurrency,
       deductionPercent: payload.deductionPercent,
+      autoApproveInvites: payload.autoApproveInvites,
     },
   });
+}
+
+export async function updateClientSelfSettings(
+  clientId: number,
+  actorUserId: number,
+  payload: { autoApproveInvites?: boolean }
+) {
+  if (payload.autoApproveInvites === undefined) {
+    throw new HttpError(400, 'autoApproveInvites is required');
+  }
+
+  const client = await prisma.client.update({
+    where: { id: clientId },
+    data: {
+      autoApproveInvites: payload.autoApproveInvites,
+    },
+  });
+
+  await recordAuditLog({
+    performedByUserId: actorUserId,
+    action: 'CLIENT_AUTO_APPROVE_UPDATED',
+    entityType: 'Client',
+    entityId: client.id,
+    metadata: {
+      autoApproveInvites: payload.autoApproveInvites,
+    },
+  });
+
+  return client;
 }

@@ -10,7 +10,8 @@ const envSchema = Joi.object({
   JWT_SECRET: Joi.string().min(16).required(),
   JWT_EXPIRES_IN: Joi.string().default('1d'),
   CORS_ORIGIN: Joi.string().default('*'),
-  STORAGE_PATH: Joi.string().default('storage/invoices')
+  STORAGE_PATH: Joi.string().default('storage/invoices'),
+  PASSWORD_RESET_TOKEN_EXP_MINUTES: Joi.number().integer().positive().default(30)
 }).unknown();
 
 const { value, error } = envSchema.validate(process.env);
@@ -27,4 +28,5 @@ export const env = value as {
   JWT_EXPIRES_IN: string;
   CORS_ORIGIN: string;
   STORAGE_PATH: string;
+  PASSWORD_RESET_TOKEN_EXP_MINUTES: number;
 };

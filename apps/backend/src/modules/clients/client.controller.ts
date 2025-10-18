@@ -1,5 +1,13 @@
 import type { Request, Response } from 'express';
-import { createClient, getClientById, listClients, updateClient, upsertClientSettings } from './client.service.js';
+import { HttpError } from '../../utils/httpError.js';
+import {
+  createClient,
+  getClientById,
+  listClients,
+  updateClient,
+  updateClientSelfSettings,
+  upsertClientSettings,
+} from './client.service.js';
 
 export async function listClientsController(_req: Request, res: Response) {
   const clients = await listClients();
@@ -8,6 +16,16 @@ export async function listClientsController(_req: Request, res: Response) {
 
 export async function getClientController(req: Request, res: Response) {
   const clientId = Number(req.params.id);
+  const client = await getClientById(clientId);
+  res.json({ client });
+}
+
+export async function getClientSelfController(req: Request, res: Response) {
+  const clientId = req.user?.clientId;
+  if (!clientId) {
+    throw new HttpError(400, 'Client account missing client assignment');
+  }
+
   const client = await getClientById(clientId);
   res.json({ client });
 }
@@ -26,5 +44,15 @@ export async function updateClientController(req: Request, res: Response) {
 export async function updateClientSettingsController(req: Request, res: Response) {
   const clientId = Number(req.params.id);
   const client = await upsertClientSettings(clientId, req.body);
+  res.json({ client });
+}
+
+export async function updateClientSelfSettingsController(req: Request, res: Response) {
+  const clientId = req.user?.clientId;
+  if (!clientId) {
+    throw new HttpError(400, 'Client account missing client assignment');
+  }
+
+  const client = await updateClientSelfSettings(clientId, req.user!.userId, req.body);
   res.json({ client });
 }

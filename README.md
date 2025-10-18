@@ -37,7 +37,8 @@ storage/
    JWT_SECRET="change-me-super-secret"
    CORS_ORIGIN="http://localhost:5173,http://localhost:5174"
    STORAGE_PATH="storage/invoices"
-   ```
+   PASSWORD_RESET_TOKEN_EXP_MINUTES="30"
+  ```
 
 3. **Generate Prisma client & run migrations**
    ```bash
@@ -80,7 +81,11 @@ See `db/prisma/schema.prisma` for the full model definitions (including enums fo
 ## Key API Routes (prefix `/api`)
 
 - `POST /auth/login` — authenticate admin/client, returns JWT
+- `POST /auth/forgot-password` — generate a reset token (dev responses include the token)
+- `POST /auth/reset-password` — set a new password using the token
 - `GET /clients` / `POST /clients` — manage client profiles (admin only)
+- `GET /clients/self` — client profile + invite settings for the logged-in portal user
+- `PATCH /clients/self/settings` — toggle self-approval of client invites (client role)
 - `GET /exchange-rates` / `POST /exchange-rates` — maintain rate history (admin)
 - `POST /payouts/import` — bulk create payouts with USD→THB conversions (admin)
 - `GET /payouts` — list payouts (admin + scoped client view)
@@ -88,6 +93,31 @@ See `db/prisma/schema.prisma` for the full model definitions (including enums fo
 - `GET /invoices` / `GET /invoices/:id/pdf` — list & download invoices (role-aware)
 - `GET /dashboard/admin` / `GET /dashboard/client` — dashboard summaries
 - `GET /audit-logs` — latest system actions (admin)
+- `GET /users` — list users (admin)
+- `POST /users` — create/invite admin or client users (admin)
+- `PATCH /users/:id` — update role/status or client linkage (admin)
+- `POST /users/:id/reset-password` — issue admin-triggered password reset token (admin)
+
+## User Management SOP
+
+These steps outline the recommended flow for creating, activating, and maintaining user accounts.
+
+1. **Invite or create users (admin portal → Users tab)**
+   - Use the “Send invite with reset link” option to email/share the generated token externally.
+   - Uncheck the invite box to set a temporary password immediately (e.g. for on-site onboarding).
+   - Each action is logged in `AuditLog` with the acting admin’s ID and the target user role.
+   - If the client has disabled auto-approval, invites stay in `INVITED` state until an admin approves and sends a reset link manually.
+2. **Password resets**
+   - Admins can trigger a reset from the Users list (`Reset password` button) — share the token with the user.
+   - Admin and client login screens provide a “Forgot password” link; the token-based flow activates the account and records the reset.
+3. **Account lifecycle**
+   - Use `Deactivate` when access should be revoked; the user cannot log in until reactivated.
+   - Reactivation or invite re-sends are handled via the same Users interface and will produce new reset tokens.
+4. **Client self-service controls**
+   - Client portal → Profile now exposes “Allow new portal users without admin approval”. When disabled, admins must approve invites before sharing.
+   - Changes are written to `Client.autoApproveInvites` and audited (`CLIENT_AUTO_APPROVE_UPDATED`).
+
+> After pulling these changes, run a new Prisma migration (e.g. `pnpm prisma migrate dev --name user-management`) so the `PasswordResetToken` table, user status fields, and client invite toggle are created.
 
 ## Frontend Overview
 

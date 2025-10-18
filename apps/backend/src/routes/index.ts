@@ -6,6 +6,7 @@ import { invoiceRouter } from '../modules/invoices/invoice.router.js';
 import { payoutRouter } from '../modules/payouts/payout.router.js';
 import { dashboardRouter } from '../modules/dashboard/dashboard.router.js';
 import { auditLogRouter } from '../modules/auditLogs/auditLog.router.js';
+import { userRouter } from '../modules/users/user.router.js';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use('/payouts', payoutRouter);
 router.use('/invoices', invoiceRouter);
 router.use('/dashboard', dashboardRouter);
 router.use('/audit-logs', auditLogRouter);
+router.use('/users', userRouter);
 
 export { router };

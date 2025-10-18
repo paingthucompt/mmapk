@@ -32,6 +32,23 @@ export function InvoiceCenterPage() {
     },
   });
 
+  const downloadMutation = useMutation({
+    mutationFn: async (invoice: Invoice) => {
+      const response = await api.get(`/invoices/${invoice.id}/pdf`, { responseType: 'blob' });
+      return { blob: response.data, invoice };
+    },
+    onSuccess: ({ blob, invoice }) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${invoice.invoiceNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    },
+  });
+
   if (isLoading) return <p>Loading invoices...</p>;
 
   return (
@@ -72,9 +89,14 @@ export function InvoiceCenterPage() {
                 </td>
                 <td>{invoice.status}</td>
                 <td>
-                  <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer">
-                    Download
-                  </a>
+                  <button
+                    type="button"
+                    style={linkButtonStyle}
+                    onClick={() => downloadMutation.mutate(invoice)}
+                    disabled={downloadMutation.isPending}
+                  >
+                    {downloadMutation.isPending ? 'Preparing...' : 'Download'}
+                  </button>
                 </td>
               </tr>
             ))}
@@ -91,4 +113,13 @@ const primaryButtonStyle: React.CSSProperties = {
   border: 'none',
   padding: '10px 16px',
   borderRadius: '8px',
+};
+
+const linkButtonStyle: React.CSSProperties = {
+  backgroundColor: 'transparent',
+  border: 'none',
+  color: '#2563eb',
+  cursor: 'pointer',
+  textDecoration: 'underline',
+  padding: 0,
 };

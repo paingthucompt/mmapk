@@ -1,9 +1,8 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../../apps/backend/node_modules/@prisma/client"
 }
 
-Datasource db {
+datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
@@ -17,6 +16,7 @@ model Client {
   deductionPercent   Decimal              @default(0.0)
   status             ClientStatus         @default(ACTIVE)
   address            String?
+  autoApproveInvites Boolean              @default(false)
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
   platformAccounts   PlatformAccount[]
@@ -100,6 +100,8 @@ model User {
   email         String    @unique
   passwordHash  String
   role          UserRole
+  status        UserStatus @default(ACTIVE)
+  deactivatedAt DateTime?
   client        Client?   @relation(fields: [clientId], references: [id])
   clientId      Int?
   lastLogin     DateTime?
@@ -107,6 +109,7 @@ model User {
   auditLogs     AuditLog[]
   payouts       Payout[]
   invoices      Invoice[]
+  resetTokens   PasswordResetToken[]
 }
 
 model AuditLog {
@@ -148,6 +151,12 @@ enum UserRole {
   client
 }
 
+enum UserStatus {
+  ACTIVE
+  INVITED
+  INACTIVE
+}
+
 // pivot table for invoices and payouts
 model InvoicePayout {
   invoice   Invoice @relation(fields: [invoiceId], references: [id])
@@ -156,4 +165,21 @@ model InvoicePayout {
   payoutId  Int
 
   @@id([invoiceId, payoutId])
+}
+
+model PasswordResetToken {
+  id        Int           @id @default(autoincrement())
+  tokenHash String        @unique
+  user      User          @relation(fields: [userId], references: [id])
+  userId    Int
+  purpose   ResetPurpose
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+}
+
+enum ResetPurpose {
+  FORGOT_PASSWORD
+  ADMIN_RESET
+  INVITE
 }

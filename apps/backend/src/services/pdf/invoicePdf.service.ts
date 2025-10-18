@@ -13,9 +13,9 @@ interface InvoicePdfPayload {
     feePercent: number;
     feeAmount: number;
     finalAmount: number;
-    currency: 'THB' | 'MMK';
+    currency: 'THB' | 'MMK' | 'USD';
   }>;
-  totals: { subtotal: number; totalDeductions: number; grandTotal: number; currency: 'THB' | 'MMK' };
+  totals: { subtotal: number; totalDeductions: number; grandTotal: number; currency: 'THB' | 'MMK' | 'USD' };
 }
 
 export async function generateInvoicePdf(payload: InvoicePdfPayload) {

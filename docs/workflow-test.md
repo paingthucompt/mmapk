@@ -77,3 +77,10 @@ Successfully opening `invoice.pdf` confirms the full flow.
 - Add email notifications (e.g., Nodemailer) when invoices are issued
 - Track payment status updates and reminders via additional endpoints
 - Automate exchange-rate syncing from trusted APIs (requires network access)
+
+## User Management Smoke Test
+1. `POST /api/users` with `invite=true` and a valid client ID. Confirm the response contains a `resetToken` (development only) and a matching `USER_CREATED` / `PASSWORD_RESET_TOKEN_ISSUED` audit log.
+2. Visit `/admin/forgot-password`, use the invited email, then complete `/admin/reset-password?token=...`.
+3. Login with the new credentials. Audit log should record `PASSWORD_RESET_COMPLETED` and the user status should switch to `ACTIVE`.
+4. Toggle “Allow new portal users without admin approval” from the client portal profile page and verify the change in `Client.autoApproveInvites` plus the `CLIENT_AUTO_APPROVE_UPDATED` audit log entry.
+5. With auto-approval disabled, create another invite and confirm no reset token is returned, the response flags manual approval, and audit logs record `USER_INVITE_AWAITING_APPROVAL`.

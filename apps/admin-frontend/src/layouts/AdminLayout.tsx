@@ -12,6 +12,7 @@ export function AdminLayout() {
       <Sidebar
         items={[
           { to: '/', label: 'Dashboard' },
+          { to: '/users', label: 'Users' },
           { to: '/clients', label: 'Clients' },
           { to: '/payouts', label: 'Payout Upload' },
           { to: '/exchange-rates', label: 'Exchange Rates' },
