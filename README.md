@@ -16,6 +16,7 @@ apps/
   backend/          # Express API + business logic
   admin-frontend/   # Admin dashboard (upload payouts, manage clients, generate invoices)
   client-frontend/  # Client portal (invoice lookup, dashboard)
+  marketing-frontend/ # Public website (home, about, guides, contact, privacy)
 db/
   prisma/schema.prisma
 storage/
@@ -57,6 +58,9 @@ storage/
 
    # Client portal (http://localhost:5174)
    pnpm client
+
+   # Marketing site / landing page (http://localhost:5175)
+    pnpm --filter marketing-frontend dev
    ```
 
 5. **Seed data (optional)**
